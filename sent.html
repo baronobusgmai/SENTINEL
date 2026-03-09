@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTINEL DEBHELL MATRIX</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+        
+        :root { --green: #00ff41; --dark-green: #003b00; --bg: #050505; --red: #ff3e3e; }
+        
+        body { 
+            background-color: var(--bg); 
+            color: var(--green); 
+            font-family: 'Share Tech Mono', monospace; 
+            margin: 0; padding: 20px;
+            background-image: linear-gradient(0deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px), 
+                              linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .header { 
+            text-align: center; 
+            border: 2px solid var(--green); 
+            padding: 10px; 
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px var(--dark-green);
+            background: rgba(0, 59, 0, 0.1);
+        }
+
+        .main-title { font-size: 2rem; letter-spacing: 5px; text-shadow: 0 0 10px var(--green); }
+
+        .dashboard { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+            gap: 15px; margin-bottom: 20px; 
+        }
+
+        .card { 
+            border: 1px solid var(--green); 
+            padding: 15px; 
+            background: rgba(0, 20, 0, 0.8);
+            box-shadow: inset 0 0 5px var(--dark-green);
+        }
+
+        .card-label { font-size: 0.8rem; color: #008f11; display: block; margin-bottom: 5px; }
+        .card-value { font-size: 1.4rem; font-weight: bold; }
+
+        table { width: 100%; border-collapse: collapse; background: rgba(0, 10, 0, 0.9); }
+        th { background: var(--dark-green); color: var(--green); padding: 12px; text-align: left; font-size: 0.9rem; }
+        td { padding: 12px; border-bottom: 1px solid var(--dark-green); font-size: 0.85rem; }
+        
+        .threat-high { color: var(--red); text-shadow: 0 0 5px var(--red); animation: pulse 1.5s infinite; }
+        
+        .btn-kill { 
+            border: 1px solid var(--red); 
+            color: var(--red); 
+            padding: 5px 10px; 
+            cursor: pointer;
+            font-size: 0.7rem;
+            background: transparent;
+            font-family: inherit;
+        }
+        .btn-kill:hover { background: var(--red); color: black; box-shadow: 0 0 10px var(--red); }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+        .footer { margin-top: 30px; font-size: 0.7rem; text-align: center; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="main-title">SENTINEL DEBHELL</div>
+        <div style="font-size: 0.8rem;">[ NODE_STATUS: <span id="node-status">ACTIVE</span> | SECURITY_LEVEL: MAXIMUM ]</div>
+    </div>
+
+    <div class="dashboard" id="stats-container">
+        </div>
+
+    <div class="card" style="padding:0; overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>PID</th>
+                    <th>PROCESS_NAME</th>
+                    <th>REMOTE_TARGET</th>
+                    <th>THREAT_LVL</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody id="process-table">
+                </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        INTERNAL_CLOCK: <span id="clock">00:00:00</span> | SRV_LOC: 192.168.18.2 | ENCRYPTION: AES-256-BIT
+    </div>
+
+    <script>
+        // Configuración de simulación
+        const processes = [
+            { name: "postgres", ports: [5432], secure: false },
+            { name: "sshd", ports: [22], secure: true },
+            { name: "chrome", ports: [443], secure: true },
+            { name: "unknown_sh", ports: [4444], secure: false },
+            { name: "python3", ports: [8080], secure: true },
+            { name: "tor_node", ports: [9001], secure: false }
+        ];
+
+        function updateStats() {
+            const stats = `
+                <div class="card"><span class="card-label">CPU_USAGE</span><span class="card-value">${(Math.random() * 40 + 10).toFixed(1)}%</span></div>
+                <div class="card"><span class="card-label">RAM_MEMORY</span><span class="card-value">${(Math.random() * 20 + 60).toFixed(1)}%</span></div>
+                <div class="card"><span class="card-label">NET_RECV</span><span class="card-value">${(Math.random() * 500).toFixed(2)} MB</span></div>
+                <div class="card"><span class="card-label">NET_SENT</span><span class="card-value">${(Math.random() * 100).toFixed(2)} MB</span></div>
+                <div class="card"><span class="card-label">VPN_TUNNEL</span><span class="card-value" style="color:lime">SECURE</span></div>
+            `;
+            document.getElementById('stats-container').innerHTML = stats;
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('process-table');
+            tbody.innerHTML = processes.map(p => {
+                const threat = p.secure ? Math.floor(Math.random() * 3) : Math.floor(Math.random() * 5 + 5);
+                return `
+                    <tr>
+                        <td>${Math.floor(Math.random() * 9000 + 1000)}</td>
+                        <td><b>${p.name}</b></td>
+                        <td>${p.secure ? '127.0.0.1' : '193.168.1.' + Math.floor(Math.random() * 254)}</td>
+                        <td class="${threat >= 5 ? 'threat-high' : ''}">${threat}</td>
+                        <td><button class="btn-kill" onclick="this.closest('tr').remove()">TERMINATE</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        setInterval(updateStats, 2000);
+        updateStats();
+        renderTable();
+    </script>
+</body>
+</html>
